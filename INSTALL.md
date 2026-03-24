@@ -217,15 +217,15 @@ Write the workspace files on your local machine, then push to the server:
 
 ```bash
 # SOUL.md contains $CLAWBOT_SECRET_PHRASE — substitute before pushing
-envsubst '$CLAWBOT_SECRET_PHRASE' < example_workspace/SOUL.md | \
-  ssh $SSH_HOST "cat > /home/$CLAWBOT_LINUX_USER/.openclaw/example_workspace/SOUL.md"
+envsubst '$CLAWBOT_SECRET_PHRASE' < workspace/SOUL.md | \
+  ssh $SSH_HOST "cat > /home/$CLAWBOT_LINUX_USER/.openclaw/workspace/SOUL.md"
 
 # All other workspace files can be pushed directly
-scp example_workspace/USER.md example_workspace/TOOLS.md example_workspace/HEARTBEAT.md example_workspace/FRIENDS.md \
-  $SSH_HOST:/home/$CLAWBOT_LINUX_USER/.openclaw/example_workspace/
+scp workspace/USER.md workspace/TOOLS.md workspace/HEARTBEAT.md workspace/FRIENDS.md \
+  $SSH_HOST:/home/$CLAWBOT_LINUX_USER/.openclaw/workspace/
 ```
 
-> `$CLAWBOT_SECRET_PHRASE` must be set in `.env` and quoted if it contains spaces. The local `example_workspace/SOUL.md` keeps the `$CLAWBOT_SECRET_PHRASE` placeholder — the secret never appears in the repo.
+> `$CLAWBOT_SECRET_PHRASE` must be set in `.env` and quoted if it contains spaces. The local `workspace/SOUL.md` keeps the `$CLAWBOT_SECRET_PHRASE` placeholder — the secret never appears in the repo.
 
 Set default model and disable heartbeat:
 
@@ -310,9 +310,9 @@ After completing the setup, verify that secrets are stored only in their intende
 | `$DISCORD_BOT_TOKEN` | `~/.config/systemd/user/openclaw-gateway.service` | plaintext `Environment=` line (required for service) | `600` |
 | `$OPENCLAW_GATEWAY_TOKEN` | `~/.openclaw/openclaw.json` | env ref only (`source: env`) | default |
 | `$DISCORD_BOT_TOKEN` | `~/.openclaw/openclaw.json` | env ref only (`source: env`) | default |
-| `$CLAWBOT_SECRET_PHRASE` | `~/.openclaw/example_workspace/SOUL.md` | substituted on push via `envsubst` | default |
-| `$USER_DISCORD_ID` | `~/.openclaw/example_workspace/USER.md` | substituted on push via `envsubst` | default |
-| `$FRIEND_*_DISCORD_ID` | `~/.openclaw/example_workspace/FRIENDS.md` | substituted on push via `envsubst` | default |
+| `$CLAWBOT_SECRET_PHRASE` | `~/.openclaw/workspace/SOUL.md` | substituted on push via `envsubst` | default |
+| `$USER_DISCORD_ID` | `~/.openclaw/workspace/USER.md` | substituted on push via `envsubst` | default |
+| `$FRIEND_*_DISCORD_ID` | `~/.openclaw/workspace/FRIENDS.md` | substituted on push via `envsubst` | default |
 | `$CLAWBOT_PASSWORD` | nowhere on server | — | — |
 
 The tokens in the systemd service file are unavoidable — systemd must inject them into the process environment. They must not appear anywhere else on the server.
@@ -361,7 +361,7 @@ systemctl --user restart openclaw-gateway
 **Custom workspace files not loaded by the bot**
 Symptom: The bot doesn't know about FRIENDS.md or other custom files.
 Cause: OpenClaw only loads specific files at startup. Custom files are ignored unless listed.
-Fix: Add the file to the Session Startup section of `~/.openclaw/example_workspace/AGENTS.md` and reference it in SOUL.md.
+Fix: Add the file to the Session Startup section of `~/.openclaw/workspace/AGENTS.md` and reference it in SOUL.md.
 
 **Bot not picking up updated workspace files**
 Symptom: The bot responds as if workspace changes were never made.
@@ -408,7 +408,7 @@ Fix: Add `Environment=OPENCLAW_GATEWAY_TOKEN=...` to the service unit, then `dae
 | Disable heartbeat | `openclaw config set agents.defaults.heartbeat.every 0m` | done |
 | Set gateway auth token ref | `openclaw config set gateway.auth.token --ref-provider default --ref-source env --ref-id OPENCLAW_GATEWAY_TOKEN` | done |
 | Add token to systemd service | `Environment=OPENCLAW_GATEWAY_TOKEN=...` in service unit | gateway connects cleanly |
-| Push workspace files | `envsubst + scp` from local `example_workspace/` to server | done |
+| Push workspace files | `envsubst + scp` from local `workspace/` to server | done |
 | Test CLI messaging | `openclaw agent --agent main --message "..."` | bot responding via gateway |
 | Add Discord token to .env | `DISCORD_BOT_TOKEN=...` | stored in local .env only |
 | Set Discord token ref in config | `openclaw config set channels.discord.token --ref-provider default ...` | done |
@@ -419,7 +419,7 @@ Fix: Add `Environment=OPENCLAW_GATEWAY_TOKEN=...` to the service unit, then `dae
 | Approve user pairing | `openclaw pairing approve discord <code>` | user Discord ID bound |
 | Approve friend pairing | `openclaw pairing approve discord <code>` | per friend, repeat as needed |
 | Add secret phrase to .env | `CLAWBOT_SECRET_PHRASE="..."` (quoted) | stored in local .env only |
-| Push workspace files with secrets | `envsubst '$CLAWBOT_SECRET_PHRASE' < example_workspace/SOUL.md \| ssh ... cat > SOUL.md` | secrets substituted, placeholders stay in local repo |
+| Push workspace files with secrets | `envsubst '$CLAWBOT_SECRET_PHRASE' < workspace/SOUL.md \| ssh ... cat > SOUL.md` | secrets substituted, placeholders stay in local repo |
 | Create FRIENDS.md | list friends using `$FRIEND_*_DISCORD_ID` env vars | pushed via envsubst |
 | Add FRIENDS.md to startup | edit AGENTS.md Session Startup section on server | bot reads FRIENDS.md each session |
 | Add Startup section to SOUL.md | explicit read order: SOUL → USER → FRIENDS | belt-and-suspenders |
